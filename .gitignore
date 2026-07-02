@@ -1,0 +1,55 @@
+# ---- Gradle / Java ----
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# ---- Rust / native ----
+native/target/
+target/
+**/*.pdb
+
+# ---- Node (in case tooling is added) ----
+node_modules/
+dist/
+.next/
+.vercel/
+
+# ---- Python (in case tooling is added) ----
+.venv/
+venv/
+env/
+__pycache__/
+coverage/
+
+# ---- IDE / editor ----
+.idea/
+*.iml
+.vscode/
+
+# ---- OS ----
+.DS_Store
+
+# ---- Local / per-machine config ----
+local.properties
+*.local.json
+
+# ---- Secrets & sensitive data (defense in depth; none are committed) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.sqlite
+*.sqlite3
+id.json
+*keypair*.json
+wallet*.json
+
+# ---- Logs ----
+*.log
+
+# ---- launch4j output ----
+dist/

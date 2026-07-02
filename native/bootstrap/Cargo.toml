@@ -1,0 +1,27 @@
+[package]
+name = "sprint-injector-bootstrap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "bootstrap"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+# Pinned to 0.3: 0.4 reorganized the JNI struct into versioned sub-structs
+# (v1_1, v1_2 etc.) which adds noise for what we need. 0.3 has the flat
+# layout matching jni.h directly.
+jni-sys = "0.3"
+# Pinned to 0.52: same ABI as the loader crate.
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+] }
+
+[build-dependencies]
+cc = "1.0"

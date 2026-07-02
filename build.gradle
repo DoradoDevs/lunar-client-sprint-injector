@@ -1,0 +1,68 @@
+plugins {
+    id 'io.github.goooler.shadow' version '8.1.7' apply false
+}
+
+allprojects {
+    group = 'com.sprintinjector'
+    version = '0.1.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // Java 21 marks --release 8 as "obsolete" with a warning we can't act on
+        // (we need Java 8 bytecode for the agent to run inside Lunar's 1.8.9 JRE).
+        options.compilerArgs += ['-Xlint:-options']
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Native (Rust) artifacts: native-loader.exe + bootstrap.dll.
+// Built via cargo from the native/ workspace; outputs copied into build/native/
+// so the Java side can spawn / locate them with a stable path.
+// ---------------------------------------------------------------------------
+def nativeDir = file('native')
+def nativeReleaseDir = file('native/target/release')
+def nativeOutDir = layout.buildDirectory.dir('native')
+
+tasks.register('buildNative', Exec) {
+    group = 'build'
+    description = 'Compile native-loader.exe and bootstrap.dll via cargo.'
+    workingDir nativeDir
+    commandLine 'cargo', 'build', '--release'
+    inputs.dir(file('native/loader/src'))
+    inputs.dir(file('native/bootstrap/src'))
+    inputs.files(
+        file('native/Cargo.toml'),
+        file('native/loader/Cargo.toml'),
+        file('native/bootstrap/Cargo.toml')
+    )
+    outputs.dir nativeOutDir
+    doLast {
+        copy {
+            from(nativeReleaseDir) {
+                include 'native-loader.exe'
+                include 'bootstrap.dll'
+            }
+            into nativeOutDir
+        }
+    }
+}
+
+tasks.register('cleanNative', Exec) {
+    group = 'build'
+    description = 'cargo clean the native workspace.'
+    workingDir nativeDir
+    commandLine 'cargo', 'clean'
+}
+
+subprojects {
+    tasks.matching { it.name == 'build' }.configureEach { dependsOn rootProject.tasks.named('buildNative') }
+    tasks.matching { it.name == 'clean' }.configureEach { dependsOn rootProject.tasks.named('cleanNative') }
+}

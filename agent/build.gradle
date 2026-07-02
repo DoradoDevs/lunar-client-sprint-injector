@@ -1,0 +1,41 @@
+plugins {
+    id 'io.github.goooler.shadow'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.ow2.asm:asm:9.7'
+    implementation 'org.ow2.asm:asm-tree:9.7'
+    implementation 'org.ow2.asm:asm-commons:9.7'
+    implementation 'org.ow2.asm:asm-util:9.7'
+}
+
+def agentManifest = [
+    'Agent-Class'             : 'com.sprintinjector.agent.Agent',
+    'Premain-Class'           : 'com.sprintinjector.agent.Agent',
+    'Can-Retransform-Classes' : 'true',
+    'Can-Redefine-Classes'    : 'true'
+]
+
+jar {
+    manifest { attributes(agentManifest) }
+}
+
+shadowJar {
+    archiveBaseName.set('sprint-injector-agent')
+    archiveClassifier.set('')
+    archiveVersion.set('')
+    manifest { attributes(agentManifest) }
+    mergeServiceFiles()
+}
+
+build.dependsOn shadowJar
